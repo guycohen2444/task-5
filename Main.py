@@ -9,14 +9,14 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtCore import Qt, QTimer
 from Body import Body
-from About import About
+from About import AboutWindow
 from GraphWindow import GraphWindow
 
 
 class HeatTransfer(QWidget):
     def __init__(self):
         super().__init__()
-        self.about_window = About()
+        self.about_window = AboutWindow(app_title="Heat Transfer", parent=self)
         self.graph_window = GraphWindow(self)
 
         self.left_body = None
@@ -24,6 +24,11 @@ class HeatTransfer(QWidget):
         self.left_temperature = 200.0
         self.right_temperature = 0.0
         self.dt = 0.1
+
+        self.current_time = 0.0
+        self.time_history = []
+        self.body1_temp_history = []
+        self.body2_temp_history = []
 
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.timer_method)
@@ -214,6 +219,15 @@ class HeatTransfer(QWidget):
             self.left_body = Body(left_mass, left_heat_cap, self.left_temperature)
             self.right_body = Body(right_mass, right_heat_cap, self.right_temperature)
 
+            self.current_time = 0.0
+            self.time_history = []
+            self.body1_temp_history = []
+            self.body2_temp_history = []
+
+            self.time_history.append(self.current_time)
+            self.body1_temp_history.append(self.left_body.temperature)
+            self.body2_temp_history.append(self.right_body.temperature)
+
             self.left_mass_spinbox.setEnabled(False)
             self.left_heat_cap_spinbox.setEnabled(False)
             self.right_mass_spinbox.setEnabled(False)
@@ -242,6 +256,11 @@ class HeatTransfer(QWidget):
 
         new_temp_1 = self.left_body.add_heat(delta_q1)
         new_temp_2 = self.right_body.add_heat(delta_q2)
+
+        self.current_time = round(self.current_time + self.dt, 2)
+        self.time_history.append(self.current_time)
+        self.body1_temp_history.append(new_temp_1)
+        self.body2_temp_history.append(new_temp_2)
 
         self.left_temperature = new_temp_1
         self.right_temperature = new_temp_2

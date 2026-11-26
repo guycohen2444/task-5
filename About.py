@@ -1,78 +1,130 @@
-import os
-from PySide6.QtWidgets import QApplication, QWidget, QLabel, QPushButton
-from PySide6.QtGui import QPixmap
+import sys
+from pathlib import Path
+
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QPixmap
+from PySide6.QtWidgets import (
+    QApplication,
+    QDialog,
+    QFrame,
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QVBoxLayout,
+)
+
+AUTHOR_NAME = "Guy Cohen"
+AUTHOR_EMAIL = "guycohen24444@gmail.com"
+LINKEDIN_URL = "https://www.linkedin.com/in/guy-cohen-4294a6366/"
+GITHUB_REPO_URL = "https://github.com/guycohen2444/task-5"
+ABOUT_IMAGE_NAME = "image.png"
 
 
-class About(QWidget):
-    def __init__(self):
-        super().__init__()
-        self.setupUI()
+class AboutWindow(QDialog):
+    """Styled About dialog displaying author photo, contact details, LinkedIn, and GitHub repo."""
 
-    def setupUI(self):
-        self.setWindowTitle("About - Heat Transfer")
-        self.setFixedSize(480, 495)
+    def __init__(self, app_title="About", parent=None):
+        super().__init__(parent)
+        self.setWindowTitle("About")
+        self.setFixedWidth(420)
+        self.setModal(True)
 
-        base_dir = os.path.dirname(os.path.abspath(__file__))
-        css_path = os.path.join(base_dir, "style.css")
-        if os.path.exists(css_path):
-            with open(css_path, "r", encoding="utf-8") as css_file:
-                self.setStyleSheet(css_file.read())
+        css_path = Path(__file__).resolve().parent / "style.css"
+        if css_path.exists():
+            self.setStyleSheet(css_path.read_text(encoding="utf-8"))
 
-        self.image_label = QLabel(self)
-        self.image_label.setGeometry(30, 20, 420, 165)
-        self.image_label.setScaledContents(True)
-        self.image_label.setStyleSheet(
-            "border: 1px solid #cbd5e1; border-radius: 8px; background-color: #ffffff;"
-        )
+        root_layout = QVBoxLayout(self)
+        root_layout.setContentsMargins(20, 20, 20, 20)
+        root_layout.setSpacing(14)
 
-        image_path = os.path.join(base_dir, "about_banner.png")
-        if os.path.exists(image_path):
-            self.image_label.setPixmap(QPixmap(image_path))
+        card = QFrame()
+        card.setObjectName("aboutCard")
+        card_layout = QVBoxLayout(card)
+        card_layout.setContentsMargins(20, 20, 20, 20)
+        card_layout.setSpacing(10)
+
+        self.image_label = QLabel()
+        self.image_label.setObjectName("aboutImage")
+        self.image_label.setFixedSize(180, 180)
+        self.image_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        image_path = Path(__file__).resolve().parent / ABOUT_IMAGE_NAME
+        pixmap = QPixmap(str(image_path))
+        if image_path.exists() and not pixmap.isNull():
+            scaled = pixmap.scaled(
+                self.image_label.size(),
+                Qt.AspectRatioMode.KeepAspectRatio,
+                Qt.TransformationMode.SmoothTransformation,
+            )
+            self.image_label.setPixmap(scaled)
         else:
-            self.image_label.setText("Heat Conduction Simulation")
-            self.image_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            self.image_label.setText(f"Missing {ABOUT_IMAGE_NAME}")
 
-        self.title_label = QLabel("Heat Conduction Simulation", self)
-        self.title_label.setGeometry(30, 198, 420, 32)
-        self.title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.title_label.setStyleSheet(
-            "font-size: 15pt; font-weight: bold; color: #0f172a;"
+        title_label = QLabel(app_title)
+        title_label.setObjectName("aboutTitle")
+        title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        self.name_label = QLabel(f"<b>Name:</b> {AUTHOR_NAME}")
+        self.name_label.setObjectName("aboutMeta")
+
+        self.email_label = QLabel(
+            f'<b>Email:</b> <a href="mailto:{AUTHOR_EMAIL}">{AUTHOR_EMAIL}</a>'
+        )
+        self.email_label.setObjectName("aboutMeta")
+        self.email_label.setOpenExternalLinks(True)
+        self.email_label.setTextInteractionFlags(
+            Qt.TextInteractionFlag.TextBrowserInteraction
         )
 
-        description_text = (
-            "Interactive simulation of thermal conduction between two physical bodies.\n\n"
-            "Adjust initial temperatures, masses, specific heat capacities, and thermal "
-            "conductivity, then track real-time temperature evolution and export results.\n\n"
-            "Author: Guy Cohen\n"
-            "Course: Computer Physics / Mechatronics (Dr. Tal Alon)"
+        self.link_label = QLabel(
+            f'<b>LinkedIn:</b> <a href="{LINKEDIN_URL}">My LinkedIn Profile</a>'
         )
-        self.description_label = QLabel(description_text, self)
-        self.description_label.setGeometry(30, 238, 420, 155)
-        self.description_label.setWordWrap(True)
-        self.description_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.description_label.setStyleSheet(
-            "background-color: #ffffff; border: 1px solid #cbd5e1; "
-            "border-radius: 8px; padding: 12px; color: #334155;"
+        self.link_label.setObjectName("aboutLink")
+        self.link_label.setOpenExternalLinks(True)
+        self.link_label.setTextInteractionFlags(
+            Qt.TextInteractionFlag.TextBrowserInteraction
         )
 
-        self.github_link_label = QLabel(
-            '<a href="https://github.com/guycohen2444/task-5" '
-            'style="color: #2563eb; font-weight: bold; font-size: 10.5pt;">'
-            "Project Repository on GitHub (guycohen2444/task-5)</a>",
-            self,
+        self.github_label = QLabel(
+            f'<b>GitHub Repository:</b><br>'
+            f'<a href="{GITHUB_REPO_URL}">{GITHUB_REPO_URL}</a>'
         )
-        self.github_link_label.setGeometry(30, 403, 420, 28)
-        self.github_link_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.github_link_label.setOpenExternalLinks(True)
+        self.github_label.setObjectName("aboutLink")
+        self.github_label.setOpenExternalLinks(True)
+        self.github_label.setTextInteractionFlags(
+            Qt.TextInteractionFlag.TextBrowserInteraction
+        )
+        self.github_label.setWordWrap(True)
 
-        self.close_button = QPushButton("Close", self)
-        self.close_button.setGeometry(190, 442, 100, 34)
-        self.close_button.clicked.connect(self.close)
+        card_layout.addWidget(
+            self.image_label, alignment=Qt.AlignmentFlag.AlignHCenter
+        )
+        card_layout.addWidget(title_label)
+        card_layout.addSpacing(4)
+        card_layout.addWidget(self.name_label)
+        card_layout.addWidget(self.email_label)
+        card_layout.addWidget(self.link_label)
+        card_layout.addWidget(self.github_label)
+
+        root_layout.addWidget(card)
+
+        button_row = QHBoxLayout()
+        button_row.addStretch()
+
+        close_btn = QPushButton("Close")
+        close_btn.setObjectName("primaryButton")
+        close_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        close_btn.clicked.connect(self.accept)
+        button_row.addWidget(close_btn)
+
+        root_layout.addLayout(button_row)
 
 
 if __name__ == "__main__":
-    app = QApplication()
-    window = About()
-    window.show()
-    app.exec()
+    app = QApplication(sys.argv)
+    css_path = Path(__file__).resolve().parent / "style.css"
+    if css_path.exists():
+        app.setStyleSheet(css_path.read_text(encoding="utf-8"))
+    dialog = AboutWindow(app_title="Heat Transfer")
+    dialog.show()
+    sys.exit(app.exec())
