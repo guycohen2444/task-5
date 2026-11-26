@@ -1,0 +1,65 @@
+QWidget {
+    background-color: #f4f6f9;
+    color: #1e293b;
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 10pt;
+}
+
+QLabel {
+    background-color: transparent;
+    color: #1e293b;
+}
+
+QPushButton {
+    background-color: #ffffff;
+    color: #1e293b;
+    border: 1px solid #94a3b8;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-weight: bold;
+}
+
+QPushButton:hover {
+    background-color: #e2e8f0;
+    border: 1px solid #64748b;
+}
+
+QPushButton:pressed {
+    background-color: #cbd5e1;
+}
+
+QPushButton:checked {
+    background-color: #dcfce7;
+    color: #166534;
+    border: 2px solid #22c55e;
+}
+
+QDoubleSpinBox, QComboBox {
+    background-color: #ffffff;
+    color: #0f172a;
+    border: 1px solid #94a3b8;
+    border-radius: 4px;
+    padding: 2px 6px;
+}
+
+QDoubleSpinBox:focus, QComboBox:focus {
+    border: 1px solid #2563eb;
+}
+
+QSlider::groove:vertical {
+    background: #cbd5e1;
+    width: 8px;
+    border-radius: 4px;
+}
+
+QSlider::handle:vertical {
+    background: #2563eb;
+    border: 2px solid #1d4ed8;
+    height: 16px;
+    margin: 0 -5px;
+    border-radius: 8px;
+}
+
+QSlider::handle:vertical:hover {
+    background: #3b82f6;
+}
